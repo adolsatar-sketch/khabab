@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://khbab-alturky.pages.dev/sitemap.xml
