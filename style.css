@@ -235,7 +235,7 @@ dialog[open]{display:flex;flex-direction:column;animation:cut .32s cubic-bezier(
   #work .page{aspect-ratio:390/1080;margin-inline:calc(var(--gut)*-1)}
   .reel .live-box{height:64vw}
   #map{display:none}.tools{top:10px}
-  .ch{bottom:24%}.ch b,.ch.l b{transform:translateX(calc(var(--k,0)*-5vw)) rotate(-4deg)}.ch b{font-size:27vw;-webkit-text-stroke-width:11px}.ch p{font-size:16px}
+  .ch{bottom:24%}.ch b,.ch.l b{transform:translateX(calc(var(--k,0)*-5vw)) rotate(-4deg)}.ch b{font-size:27vw;-webkit-text-stroke-width:11px}[dir=ltr] .ch b{font-size:21vw}.ch p{font-size:16px}
   .fly .flight{height:1000vh}
   .belt img{height:48px;width:137px}.belt>div{gap:40px}.belt img:last-child{margin-inline-end:40px}
   .chips{left:0;right:0;flex-wrap:nowrap;overflow-x:auto;padding-inline:16px;bottom:12px;scrollbar-width:none}.chips button{flex:none}.cue{font-size:18px;bottom:8px}
