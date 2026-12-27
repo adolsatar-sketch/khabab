@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -21,6 +21,10 @@
 <meta name="twitter:title" content="خبّاب التركي — مصوّر ومونتير فيديو | بغداد">
 <meta name="twitter:image" content="https://khbab-alturky.pages.dev/assets/img/showreel.jpg">
 
+<meta name="theme-color" content="#1BB1C9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;500;700&display=swap">
 <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 
@@ -45,7 +49,6 @@
 </script>
 </head>
 <body>
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
@@ -57,138 +60,115 @@
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-wa" viewBox="0 0 24 24" stroke="none" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.86 9.86 0 004.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0012.04 2zm0 18.02c-1.5 0-2.97-.4-4.25-1.16l-.3-.18-3.16.83.85-3.08-.2-.32a8.24 8.24 0 01-1.26-4.2c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.41a8.18 8.18 0 012.41 5.83c0 4.54-3.7 8.23-8.15 8.23zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.39.11-.51.11-.11.25-.29.37-.44.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48c-.16 0-.42.06-.64.31-.22.25-.84.82-.84 2 0 1.18.86 2.32.98 2.48.12.17 1.7 2.6 4.12 3.64.58.25 1.03.4 1.38.51.58.19 1.11.16 1.53.1.46-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.11-.23-.17-.48-.29z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V4H4v12h4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
 </svg>
 
-<!-- NAV -->
-<nav class="nav" id="nav">
-  <div class="wrap">
-    <a href="#home" class="logo logo-txt"><i class="lmark" aria-hidden="true"></i><span>KHBAB AL-TURKY</span></a>
-    <div class="menu">
-      <a href="#reel">Showreel</a><a href="#work">Work</a>
-      <a href="#industries">Industries</a><a href="#about">About</a><a href="#contact">Contact</a>
-    </div>
-    <a href="#contact" class="btn btn-w">Get in Touch</a>
-    <button class="burger" id="burger" aria-label="Open menu"><svg class="ic"><use href="#i-menu"/></svg></button>
-  </div>
-</nav>
-
-<!-- HERO -->
-<header class="hero" id="home">
-  <div class="hero-media"></div>
-  <div class="grain"></div><div class="ghost" aria-hidden="true"></div>
-  <div class="wrap">
-    <h1 class="reveal">Turning Footage into<br><span class="gt">Vibrant Stories.</span></h1>
-    <div class="cta reveal">
-      <a href="#work" class="btn btn-grad">View My Work <svg class="ic"><use href="#i-arrow"/></svg></a>
-    </div>
-  </div>
+<header class="nav">
+  <a class="brand" href="#home" aria-label="خبّاب التركي"><i class="mark"></i><b data-en="Khbab Al-Turky">خبّاب التركي</b></a>
+  <nav id="menu">
+    <a href="#reel" data-en="Showreel">الشوريل</a>
+    <a href="#work" data-en="Work">الأعمال</a>
+    <a href="#shelf" data-en="Library">المكتبة</a>
+    <a href="#about" data-en="About">عنّي</a>
+    <a href="#contact" data-en="Contact">تواصل</a>
+  </nav>
+  <button id="lang" type="button" lang="en">English</button>
+  <button id="burger" type="button" aria-expanded="false" aria-controls="menu" data-en="Menu">القائمة</button>
 </header>
 
-<!-- SHOWREEL -->
+<main>
+<section class="hero" id="home">
+  <div class="page" id="heroPage"></div>
+  <div class="say">
+    <h1 data-en="Turning footage into vibrant stories">من لقطة إلى قصة حيّة</h1>
+    <p data-en="Khbab Al-Turky, videographer and video editor in Baghdad. Drone, camera, lighting, editing and color grading.">خبّاب التركي، مصوّر ومونتير فيديو في بغداد. درون وكاميرا، إضاءة، مونتاج وتصحيح ألوان.</p>
+    <div class="row">
+      <a class="btn ink" href="#work" data-en="See the work">شوف الأعمال</a>
+      <a class="btn" href="https://wa.me/9647838924924" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg><span data-en="WhatsApp me">راسلني واتساب</span></a>
+    </div>
+  </div>
+  <div class="strokes"><svg class="word" viewBox="1500 100 365 842" aria-hidden="true"><polygon points="1656.01 583.33 1655.92 580.13 1654.07 516.33 1653.96 513.14 -4804.27 513.14 -4864.98 578.24 -4859.87 583.33 1656.01 583.33"/><polygon points="1661.01 462.16 1662.39 509.95 1662.5 513.14 1662.59 516.33 1664.44 580.13 1664.52 583.33 1664.63 586.52 1668.29 712.84 1707.43 712.84 1707.43 512.29 1709.43 509.95 1722.3 494.85 1702.24 420.57 1694.8 420.57 1661.01 462.16"/><path d="M1784.54,402.49l-25.98,61.63c16.69,12.27,35.26,30.09,45.68,43.08-18.87,3.58-41.8,5.75-63.29,5.92-.94.02-1.87.02-2.81.02-.13,0-.26,0-.38.02v-.02h-19.87l-1.94,2.28v67.91h4.45c4.09-.02,8.5-.3,13.12-.83,17.91-2.09,38.78-8.05,55.49-17.74l18.57-49.74c5.94-15.61,8.9-30.83,8.54-46.06l8.54-20.06-32.69-46.4h-7.43Z"/><path d="M1588.48,433.58c33.43,0,58.67-8.92,88.76-34.54,11.88-10.03,37.5-33.79,85.41-33.79h45.32l16.7-44.19-1.85-5.58h-14.1c-62.39,0-99.92-59.05-144.1-59.05-17.08,0-29.34,8.92-42.33,20.42l-17.08,42.72,3.71,4.09c9.67-1.13,20.06-2.98,28.96-2.98,39.01,0,67.97,24.89,112.16,37.5-29.71,5.22-67.59,5.22-129.98,5.22H-4805.37l-49.34,56.32,13.86,13.86h6429.33Z"/><path d="M1716.93,186.18c1.72-1.75,1.72-4.58,0-6.32l-36.03-36.01-36.39,36.39v5.56l36.39,36.39,36.03-36.01Z"/><path d="M1509.62,645.42v5.57l36.39,36.39,36.02-36.02c.37-.37.37-5.94,0-6.31l-36.02-36.02-36.39,36.39Z"/><path d="M1546.01,817.23l-36.39,36.39v5.57l36.39,36.39,36.02-36.02c.37-.37.37-5.94,0-6.31l-36.02-36.02Z"/><path d="M1679.34,800.07h-8.52l2.81,96.81h7.43l19.68-23.1c3.77-11.97,5.96-52.58,6.54-73.7h-27.94Z"/><path d="M1784.54,610.69l-25.98,61.65c16.69,12.24,35.26,30.07,45.68,43.08-17.31,3.26-38.08,5.39-57.96,5.83-2.73.06-5.45.11-8.13.11-.13,0-.26,0-.38.02v-.04H-4804.27l-57.75,61.9,8.28,8.28h5049.47v.02h1523.82c.13,0,.26,0,.38-.02v.02c6.62,0,14.12-.68,21.93-2.04,15.8-2.79,32.99-8.33,47.15-16.52l18.57-49.77c5.94-15.61,8.9-30.83,8.54-46.06l8.54-20.04-32.69-46.42h-7.43Z"/></svg></div>
+</section>
+
 <section class="reel" id="reel">
-  <div class="wrap">
-    <h2 class="disp reveal">SHOWREEL</h2>
-    <div class="reel-video reveal" id="reelBox">
-      <img src="assets/img/showreel.jpg" alt="">
-      <video src="assets/img/showreel-preview.mp4" muted loop playsinline preload="none"></video>
-      <button class="play" aria-label="Play showreel"><svg class="ic"><use href="#i-play"/></svg></button>
-      <div class="rl">PLAY SHOWREEL</div>
+  <button class="live-box" id="reelBox" type="button">
+    <img src="assets/ink/showreel.webp" alt="">
+    <img class="col" src="assets/color/showreel.webp" alt="" loading="lazy">
+    <video src="assets/loops/showreel.mp4" muted loop playsinline preload="none"></video>
+    <span class="plate"><svg class="ic"><use href="#i-play"/></svg><span data-en="Play the showreel">شغّل الشوريل</span></span>
+  </button>
+</section>
+
+<section class="band" id="work">
+  <div class="head">
+    <h2 data-en="Selected work">أعمال مختارة</h2>
+    <p class="hov" data-en="Every frame starts in ink. Stop on one and it comes alive.">كل مشهد يبدأ حبر. أوقف عليه وترجعله الحياة.</p>
+  </div>
+  <div class="page" id="workPage"></div>
+</section>
+
+<section class="band teal" id="shelf">
+  <div class="head">
+    <h2 data-en="The library">مكتبة الأعمال</h2>
+    <p data-en="Each field has its own volume. Pick one to open it.">كل مجال إله مجلّد. اختار واحد وافتحه.</p>
+  </div>
+  <div class="books" id="books"></div>
+</section>
+
+<section class="band clients">
+  <div class="head"><h2 data-en="Trusted by leading teams and brands">علامات وفرق وثقت بشغلي</h2></div>
+  <div class="logos" id="logos"></div>
+</section>
+
+<section class="about" id="about">
+  <div class="shot live-box">
+    <img src="assets/ink/about.webp" alt="خبّاب التركي في سوق ببغداد" loading="lazy">
+    <img class="col" src="assets/color/about.webp" alt="" loading="lazy">
+  </div>
+  <div class="txt">
+    <h2 data-en="The one behind the camera">اللي ورا الكاميرا</h2>
+    <p data-en="I'm Khbab, a videographer and video editor with a degree in interior design. I cover the full production pipeline: drone and camera cinematography, lighting design, editing, color grading and post-production.">أنا خبّاب، مصوّر ومونتير فيديو، خريّج قسم التصميم الداخلي. أغطّي كامل مراحل الإنتاج: تصوير درون وكاميرا، تصميم إضاءة، مونتاج، تصحيح ألوان وما بعد الإنتاج.</p>
+    <p data-en="From events, reels and podcasts to TVCs and mini-TVCs, I turn raw footage into story-driven visual content.">من الفعاليات والريلز والبودكاست إلى الإعلانات التلفزيونية، أحوّل المادة الخام إلى محتوى بصري يحكي قصة.</p>
+    <dl>
+      <div><dt data-en="years of experience">سنوات خبرة</dt><dd>9</dd></div>
+      <div><dt data-en="clients">عميل</dt><dd dir="ltr">30+</dd></div>
+      <div><dt data-en="videos on this site">فيديو بالموقع</dt><dd id="vidCount">118</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <h2 data-en="Got a project idea? I'm all ears">عندك فكرة مشروع؟ كلّي آذان صاغية</h2>
+  <a class="btn ink big" href="https://wa.me/9647838924924" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg><span data-en="Start on WhatsApp">نبدأ بالواتساب</span></a>
+  <ul>
+    <li><a href="tel:+9647838924924"><svg class="ic"><use href="#i-phone"/></svg><span dir="ltr">+964 783 892 4924</span></a></li>
+    <li><a href="mailto:tr3iw9sh@gmail.com"><svg class="ic"><use href="#i-mail"/></svg><span dir="ltr">tr3iw9sh@gmail.com</span></a><button type="button" id="copy" aria-label="نسخ الإيميل"><svg class="ic"><use href="#i-copy"/></svg></button></li>
+    <li><a href="https://www.instagram.com/k6__00/" target="_blank" rel="noopener"><svg class="ic"><use href="#i-ig"/></svg><span>Instagram</span></a></li>
+    <li><a href="https://www.behance.net/ghijc1" target="_blank" rel="noopener"><svg class="ic"><use href="#i-be"/></svg><span>Behance</span></a></li>
+  </ul>
+  <div class="strokes"><svg class="word" viewBox="1500 100 365 842" aria-hidden="true"><polygon points="1656.01 583.33 1655.92 580.13 1654.07 516.33 1653.96 513.14 -4804.27 513.14 -4864.98 578.24 -4859.87 583.33 1656.01 583.33"/><polygon points="1661.01 462.16 1662.39 509.95 1662.5 513.14 1662.59 516.33 1664.44 580.13 1664.52 583.33 1664.63 586.52 1668.29 712.84 1707.43 712.84 1707.43 512.29 1709.43 509.95 1722.3 494.85 1702.24 420.57 1694.8 420.57 1661.01 462.16"/><path d="M1784.54,402.49l-25.98,61.63c16.69,12.27,35.26,30.09,45.68,43.08-18.87,3.58-41.8,5.75-63.29,5.92-.94.02-1.87.02-2.81.02-.13,0-.26,0-.38.02v-.02h-19.87l-1.94,2.28v67.91h4.45c4.09-.02,8.5-.3,13.12-.83,17.91-2.09,38.78-8.05,55.49-17.74l18.57-49.74c5.94-15.61,8.9-30.83,8.54-46.06l8.54-20.06-32.69-46.4h-7.43Z"/><path d="M1588.48,433.58c33.43,0,58.67-8.92,88.76-34.54,11.88-10.03,37.5-33.79,85.41-33.79h45.32l16.7-44.19-1.85-5.58h-14.1c-62.39,0-99.92-59.05-144.1-59.05-17.08,0-29.34,8.92-42.33,20.42l-17.08,42.72,3.71,4.09c9.67-1.13,20.06-2.98,28.96-2.98,39.01,0,67.97,24.89,112.16,37.5-29.71,5.22-67.59,5.22-129.98,5.22H-4805.37l-49.34,56.32,13.86,13.86h6429.33Z"/><path d="M1716.93,186.18c1.72-1.75,1.72-4.58,0-6.32l-36.03-36.01-36.39,36.39v5.56l36.39,36.39,36.03-36.01Z"/><path d="M1509.62,645.42v5.57l36.39,36.39,36.02-36.02c.37-.37.37-5.94,0-6.31l-36.02-36.02-36.39,36.39Z"/><path d="M1546.01,817.23l-36.39,36.39v5.57l36.39,36.39,36.02-36.02c.37-.37.37-5.94,0-6.31l-36.02-36.02Z"/><path d="M1679.34,800.07h-8.52l2.81,96.81h7.43l19.68-23.1c3.77-11.97,5.96-52.58,6.54-73.7h-27.94Z"/><path d="M1784.54,610.69l-25.98,61.65c16.69,12.24,35.26,30.07,45.68,43.08-17.31,3.26-38.08,5.39-57.96,5.83-2.73.06-5.45.11-8.13.11-.13,0-.26,0-.38.02v-.04H-4804.27l-57.75,61.9,8.28,8.28h5049.47v.02h1523.82c.13,0,.26,0,.38-.02v.02c6.62,0,14.12-.68,21.93-2.04,15.8-2.79,32.99-8.33,47.15-16.52l18.57-49.77c5.94-15.61,8.9-30.83,8.54-46.06l8.54-20.04-32.69-46.42h-7.43Z"/></svg></div>
+</section>
+</main>
+
+<footer><span>© <span id="year">2026</span> <span data-en="Khbab Adeeb Majeed">خبّاب أديب مجيد</span></span><span data-en="Baghdad, Iraq">بغداد، العراق</span></footer>
+
+<a class="wa" id="wa" href="https://wa.me/9647838924924" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="ic"><use href="#i-wa"/></svg></a>
+
+<dialog id="lb" aria-labelledby="lbTitle">
+  <div class="bar">
+    <h2 id="lbTitle"></h2>
+    <div class="ctl">
+      <button type="button" id="lbPrev"></button>
+      <span id="lbPos" dir="ltr"></span>
+      <button type="button" id="lbNext"></button>
+      <button type="button" id="lbClose"><svg class="ic"><use href="#i-x"/></svg><span></span></button>
     </div>
   </div>
-</section>
-
-<!-- BRAND PARTNERS -->
-<section class="sec partners">
-  <div class="wrap">
-    <h2 class="stitle reveal">Trusted by Leading Teams &amp; Brands</h2>
-    <div class="logo-strip reveal"><div class="logo-track" id="ltrack"></div></div>
-  </div>
-</section>
-
-<!-- FEATURED PORTFOLIO -->
-<section class="sec" id="work" style="max-width:1400px;margin:0 auto">
-  <div class="wrap" style="max-width:1320px">
-    <div class="feat-head reveal">
-      <div><div class="eyebrow gt" style="margin-bottom:12px">PORTFOLIO · الأعمال</div>
-      <h2 class="stitle">Our Handpicked Featured Work</h2></div>
-      <a href="#industries" class="btn btn-grad">See All Projects <svg class="ic"><use href="#i-arrow"/></svg></a>
-    </div>
-    <div class="feat-scroll reveal" id="featScroll"></div>
-  </div>
-</section>
-
-<!-- INDUSTRIES BENTO -->
-<section class="sec center" id="industries">
-  <div class="wrap" style="max-width:1300px">
-    <div class="eyebrow gt reveal">CATEGORIES · التصنيفات</div>
-    <h2 class="stitle reveal" style="margin-top:12px">I Shoot Across Many Industries!</h2>
-    <div class="bento" id="bento"></div>
-    <a href="#contact" class="btn btn-grad reveal" style="margin-top:44px">Explore All Categories <svg class="ic"><use href="#i-arrow"/></svg></a>
-  </div>
-</section>
-
-<!-- MARQUEE -->
-<div class="marq"><div class="marq-track" id="marq"></div></div>
-
-<!-- ABOUT -->
-<section class="sec" id="about">
-  <div class="wrap">
-    <div class="about-grid">
-      <div class="about-img reveal"><img src="assets/img/about.jpg" alt="Khbab Al-Turky on set"></div>
-      <div class="about reveal">
-        <div class="eyebrow gt">ABOUT ME · نبذة</div>
-        <h2>Know More About Me</h2>
-        <p>I'm Khbab — a videographer &amp; video editor and a graduate in Interior Design, with 9 years of experience and 30+ clients. I cover the full production pipeline: drone &amp; camera cinematography, lighting design, editing, color grading and post-production.</p>
-        <p>From events, reels and podcasts to TVCs and mini-TVCs — I combine technical expertise with an artistic vision to turn raw footage into engaging, story-driven visual content.</p>
-        <p class="p-ar">مصوّر ومونتير فيديو، خريّج قسم التصميم الداخلي، بخبرة 9 سنوات وأكثر من 30 عميلاً. أغطّي كامل مراحل الإنتاج: تصوير درون وكاميرا، تصميم إضاءة، مونتاج، تصحيح ألوان وما بعد الإنتاج — من الفعاليات والريلز والبودكاست إلى الإعلانات التلفزيونية.</p>
-        <div class="stats">
-          <div class="stat"><b class="gt">9+</b><span>YEARS EXPERIENCE</span></div>
-          <div class="stat"><b class="gt">30+</b><span>CLIENTS &amp; TEAMS</span></div>
-          <div class="stat"><b class="gt">6</b><span>CATEGORIES</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- CONTACT -->
-<section class="sec contact" id="contact">
-  <div class="wrap">
-    <div class="eyebrow gt reveal">LET'S WORK TOGETHER · لنتعاون</div>
-    <h2 class="reveal" style="margin-top:18px">Got a project idea?<br>I'm <span class="gt">all ears!</span></h2>
-    <div class="cta reveal">
-      <a href="mailto:tr3iw9sh@gmail.com" class="btn btn-grad" data-copy="tr3iw9sh@gmail.com"><svg class="ic"><use href="#i-mail"/></svg> tr3iw9sh@gmail.com</a>
-      <a href="https://wa.me/9647838924924" target="_blank" rel="noopener" class="btn btn-o"><svg class="ic"><use href="#i-wa"/></svg> WhatsApp</a>
-      <a href="https://www.instagram.com/k6__00/" target="_blank" rel="noopener" class="btn btn-o"><svg class="ic"><use href="#i-ig"/></svg> Instagram</a>
-      <a href="tel:+9647838924924" class="btn btn-o" data-copy="+9647838924924"><svg class="ic"><use href="#i-phone"/></svg> +964 783 892 4924</a>
-    </div>
-  </div>
-</section>
-
-<!-- GALLERY LIGHTBOX -->
-<div class="lb" id="lb" hidden>
-  <div class="lb-bar">
-    <h3 id="lbTitle"></h3>
-    <button class="lb-x" id="lbClose" aria-label="Close">&times;</button>
-  </div>
-  <div class="lb-tabs" id="lbTabs" hidden></div>
-  <div class="lb-grid" id="lbGrid"></div>
-  <div class="lb-view" id="lbView" hidden></div>
-</div>
-
-<!-- FOOTER -->
-<footer>
-  <div class="wrap">
-    <a href="#home" class="fmark" aria-label="خبّاب التركي"></a>
-    <span>© 2025 <b>Khbab Adeeb Majeed</b> · Videographer &amp; Editor · Baghdad, Iraq</span>
-    <div class="socials">
-      <a href="https://www.behance.net/ghijc1" target="_blank" rel="noopener" aria-label="Behance"><svg class="ic"><use href="#i-be"/></svg></a>
-      <a href="mailto:tr3iw9sh@gmail.com" aria-label="Email" data-copy="tr3iw9sh@gmail.com"><svg class="ic"><use href="#i-mail"/></svg></a>
-      <a href="https://www.instagram.com/k6__00/" target="_blank" rel="noopener" aria-label="Instagram"><svg class="ic"><use href="#i-ig"/></svg></a>
-      <a href="https://wa.me/9647838924924" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="ic"><use href="#i-wa"/></svg></a>
-    </div>
-  </div>
-</footer>
+  <div class="tabs" id="lbTabs"></div>
+  <div class="body" id="lbBody"></div>
+</dialog>
+<div id="toast" role="status"></div>
 
 <script src="drive-data.js"></script>
 <script src="pexels-data.js"></script>

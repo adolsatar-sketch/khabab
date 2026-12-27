@@ -1,296 +1,193 @@
-/* ============ KHBAB.studio — interactions (v4) ============ */
-if(location.search.includes('cap')||location.hash.includes('cap'))document.documentElement.classList.add('cap');
-const IMG = id => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=900&q=68`;
+/* خبّاب التركي — مانغا تتحوّل لأنمي */
+{
+const $ = id => document.getElementById(id);
 
-/* ---- brand partners: real client logos (white silhouettes), doubled for marquee ---- */
-/* من assets/logos/norm — نسخ موحّدة الحجم يولّدها normalize-logos.js */
-const LOGOS=[];
-for(let i=1;i<=27;i++){ if(i===14) continue; /* l14 = screenshot, skip */
-  LOGOS.push('assets/logos/norm/l'+String(i).padStart(2,'0')+'.png'); }
-document.getElementById("ltrack").innerHTML =
-  [...LOGOS,...LOGOS].map(s=>`<img src="${s}" alt="Client logo" loading="lazy">`).join("");
+/* الفيديوهات والصور الكاملة ثقيلة وما موجودة بالمستودع، فتنسحب من الموقع المنشور.
+   إذا رفعت مجلد assets كامل ويا هاي النسخة، خلّي القيمة "" */
+const MEDIA = "https://khbab-alturky.pages.dev/";
 
-/* ---- featured work (7 titles; covers = placeholders → swap from Drive) ---- */
-const DRIVE = id => `https://drive.google.com/file/d/${id}/view`;
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const touch = matchMedia("(hover:none)").matches;
+let lang = "ar";
+try { if (localStorage.lang === "en") lang = "en"; } catch {}
+const T = (ar, en) => lang === "en" ? en : ar;
+
+/* ---- اللوحات: كل لوحة = مضلّع بالنسب المئوية (d كمبيوتر، m موبايل) ---- */
 const FEAT = [
-  {t:"رحلة شمال العراق",       cover:"assets/work/shamal.jpg",   vid:"assets/work/shamal.mp4",   link:DRIVE("1Ed0s58Gc98kBK7VKGqzfd-KTDCP66IdH")},
-  {t:"الواقع",                 cover:"assets/work/waqi.jpg",     vid:"assets/work/waqi.mp4",     link:DRIVE("1HJh3r2hvcWz9BzXf6rOrYMXq6Cl1uBiN")},
-  {t:"بغداد",                  cover:"assets/work/baghdad.jpg",  vid:"assets/work/baghdad.mp4",  link:DRIVE("1XZ7_HiKI6tnJ9Q8GJLBoIG3Q2Uu3tU3K")},
-  {t:"غيوم بغداد",             cover:"assets/work/ghyoum.jpg",   vid:"assets/work/ghyoum.mp4",   link:DRIVE("1qXX7MjtSX1dk-OhaX1EfaIZOZELfbO0n")},
-  {t:"استقبال المنتخب العراقي", cover:"assets/work/istiqbal.jpg", vid:"assets/work/istiqbal.mp4", link:DRIVE("1Ya2dzvs3jKfDlgi8tCI_0DMOcdVhTxRh")},
-  {t:"TIME",                   cover:"assets/work/time.png",     vid:"assets/work/time.mp4",     link:DRIVE("1x8h6bmyJHgkhFt-KwH4x8J5S9vW4Qq4F")}
+  {k:"shamal",   ar:"رحلة شمال العراق",       en:"Northern Iraq trip", d:[[38,0],[100,0],[100,31],[33,35]],   m:[[0,0],[100,0],[100,19],[0,22]]},
+  {k:"baghdad",  ar:"بغداد",                  en:"Baghdad",            d:[[0,0],[38,0],[33,35],[0,37]],       m:[[54,20.4],[100,19],[100,38],[47,40.1]], cap:"--cr:7.5%;"},
+  {k:"time",     ar:"TIME", x:"png",          en:"TIME",               d:[[0,37],[100,31],[100,54],[0,60]],   m:[[0,42],[100,38],[100,54],[0,51]], p:"50% 42%", cap:"--cb:9%;--cbm:3%;"},
+  {k:"istiqbal", ar:"استقبال المنتخب العراقي", en:"Welcoming the Iraqi team", d:[[58,56.5],[100,54],[100,100],[62,100]], m:[[0,51],[100,54],[100,73],[0,77]]},
+  {k:"ghyoum",   ar:"غيوم بغداد",             en:"Baghdad clouds",     d:[[0,60],[58,56.5],[60,77],[0,79]],   m:[[0,22],[54,20.4],[47,40.1],[0,42]], cap:"--crm:11%;"},
+  {k:"waqi",     ar:"الواقع",                 en:"Reality",            d:[[0,79],[60,77],[62,100],[0,100]],   m:[[0,77],[100,73],[100,100],[0,100]]}
 ];
-document.getElementById("featScroll").innerHTML = FEAT.map((f,n)=>`
-  <button class="fcard" data-feat="${n}">
-    <img src="${f.cover}" alt="${f.t}" loading="lazy">
-    <video src="${f.vid}" loop playsinline preload="none"></video>
-    <div class="meta"><div class="t" dir="auto">${f.t}</div></div></button>`).join("");
+const HERO = [
+  {flat:"var(--sky)", rays:1, d:[[52,0],[100,0],[100,61],[47,56]], m:[[0,0],[100,0],[100,43],[0,47]]},
+  {k:"time",    v:1, d:[[0,0],[52,0],[49.6,27],[0,22]],    m:[[0,47],[100,43],[100,60],[0,58.5]], p:"60% 40%"},
+  {k:"river",        d:[[0,22],[49.6,27],[47,56],[0,60]],  m:[[0,58.5],[50,59.3],[45,77.6],[0,80]], p:"50% 40%"},
+  {k:"shamal",  v:1, d:[[0,60],[25,57.9],[22,100],[0,100]], desk:1, p:"40% 60%"},
+  {k:"baghdad", v:1, d:[[25,57.9],[47,56],[43,100],[22,100]], m:[[50,59.3],[100,60],[100,75],[45,77.6]], p:"50% 30%"},
+  {flat:"var(--fire)", d:[[47,56],[100,61],[100,100],[43,100]], m:[[0,80],[100,75],[100,100],[0,100]]}
+];
+/* يقلّص المضلّع باتجاه مركزه بالبكسل، إلا عند حافة الشاشة إذا اللوحة تنزف للحافة */
+const clip = (pts, px, bleed) => {
+  const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  const f = (v, c) => bleed && (v <= 0 || v >= 100) ? v + "%" : `calc(${v}% ${v < c ? "+" : "-"} ${px}px)`;
+  return `polygon(${pts.map(([x, y]) => f(x, cx) + " " + f(y, cy)).join(",")})`;
+};
+const box = (pts, s) => {
+  const X = pts.map(p => p[0]), Y = pts.map(p => p[1]), x = Math.min(...X), y = Math.min(...Y);
+  return `--x${s}:${x}%;--y${s}:${y}%;--w${s}:${Math.max(...X) - x}%;--h${s}:${Math.max(...Y) - y}%;`;
+};
+const panel = (p, n, bleed) => {
+  const m = p.m || p.d, tag = bleed ? "div" : "button";
+  const css = `--o:${clip(p.d, 5, bleed)};--i:${clip(p.d, 9, bleed)};--om:${clip(m, 3.5, bleed)};--im:${clip(m, 6.5, bleed)};`
+    + box(p.d, "") + box(m, "m") + (p.p ? `--p:${p.p};` : "") + (p.cap || "") + (p.flat ? `--c:${p.flat};` : "");
+  const media = p.flat ? (p.rays ? `<i class="rays"></i>` : "") :
+    `<img src="assets/ink/${p.k}.webp" alt=""${bleed ? "" : ' loading="lazy"'}><img class="col" src="assets/color/${p.k}.webp" alt="" loading="lazy">`
+    + (!bleed || p.v ? `<video src="assets/loops/${p.k}.mp4" muted loop playsinline preload="none"></video>` : "");
+  return `<${tag} class="pn${p.desk ? " desk" : ""}${p.flat ? "" : " alive"}" data-n="${n}" style="${css}"${bleed ? "" : ' type="button"'}>`
+    + `<span class="in"><span class="bx">${media}</span>${bleed ? "" : `<span class="cap" data-en="${p.en}">${p.ar}</span>`}</span></${tag}>`;
+};
+$("heroPage").innerHTML = HERO.map((p, n) => panel(p, n, true)).join("");
+$("workPage").innerHTML = FEAT.map((p, n) => panel(p, n, false)).join("");
 
-/* hover-to-play preview (with sound; falls back to muted if the browser blocks autoplay) */
-document.querySelectorAll('#featScroll .fcard').forEach(card=>{
-  const v=card.querySelector('video');
-  card.addEventListener('mouseenter',()=>{
-    document.querySelectorAll('#featScroll .fcard.playing').forEach(o=>{o.classList.remove('playing');const ov=o.querySelector('video');ov.pause();});
-    card.classList.add('playing'); v.muted=false; v.volume=1;
-    v.play().catch(()=>{ v.muted=true; v.play().catch(()=>{}); });
-  });
-  card.addEventListener('mouseleave',()=>{ card.classList.remove('playing'); v.pause(); v.currentTime=0; });
-});
-
-/* الضغط يفتح الفيديو الكامل داخل الموقع — بدون الذهاب للدرايف */
-document.getElementById("featScroll").addEventListener("click", e => {
-  const card = e.target.closest(".fcard");
-  if (!card) return;
-  const f = FEAT[+card.dataset.feat];
-  card.classList.remove("playing");
-  const pv = card.querySelector("video"); pv.pause(); pv.currentTime = 0;
-  openLocalVideo(f.vid, f.t, f.cover);
-});
-
-/* ---- industries bento: 6 categories (universities + aerial + documentaries removed), balanced layout ---- */
+/* ---- الأقسام ---- */
+const SLUG = {"Doctors":"doctors","Restaurants":"restaurants","Construction":"construction","Pharma & Products":"pharma","Personal":"personal-vid"};
 const CATS = [
-  {en:"Doctors",ar:"دكاترة",d:"Clinics, doctors & medical brand films with a clean, trustworthy look.",cls:"b-lg",img:"1516035069371-29a1b244cc32"},
-  {en:"Restaurants",ar:"مطاعم",d:"Appetizing food & venue films that make brands crave-worthy.",cls:"b-wide",img:"1441986300917-64674bd600d8"},
-  {en:"Construction",ar:"بناء",d:"Sites, projects & engineering progress captured with scale.",cls:"",img:"1504307651254-35680f356dfd"},
-  {en:"Pharma & Products",ar:"صيدليات",d:"Crisp product & pharmacy promos built for shelves and screens.",cls:"",img:"1526304640581-d334cdbbf45e"},
-  {en:"Photos",ar:"صور",d:"Stills from the field — landscapes, streets, craftsmen & people.",cls:"b-wide",img:"1492691527719-9d1e07e534b4"},
-  {en:"Personal",ar:"أعمال شخصية",d:"Passion projects & experimental cinematic work.",cls:"b-wide",img:"1533928298208-27ff66555d8d"}
+  {k:"Doctors",           ar:"دكاترة",      en:"Doctors",      c:"doctors",      t:"#fff"},
+  {k:"Restaurants",       ar:"مطاعم",       en:"Restaurants",  c:"restaurants",  t:"var(--fire)"},
+  {k:"Construction",      ar:"بناء",        en:"Construction", c:"construction", t:"#fff"},
+  {k:"Pharma & Products", ar:"صيدليات",     en:"Pharma",       c:"pharma",       t:"var(--fire)"},
+  {k:"Photos",            ar:"صور",         en:"Photos",       c:"photos",       t:"#fff"},
+  {k:"Personal",          ar:"أعمال شخصية", en:"Personal",     c:"personal",     t:"var(--fire)"}
 ];
+const GROUPS = [{k:"nature", ar:"طبيعة", en:"Nature"}, {k:"personal", ar:"شوارع وناس", en:"Streets and people"}];
+CATS.forEach(c => c.items = c.k === "Photos"
+  ? GROUPS.flatMap(g => PEXELS_PHOTOS.filter(p => p[1] === g.k).map(([id, , w, h]) => ({g:g.k, w, h, img:`${MEDIA}assets/cats/${g.k}/p${id}.jpg`})))
+  : (DRIVE_MEDIA[c.k] || []).map(([, id]) => ({id, img:`${MEDIA}assets/cats/${SLUG[c.k]}/${id}.jpg`,
+      pre:`${MEDIA}assets/cats/${SLUG[c.k]}/${id}.mp4`, full:`${MEDIA}assets/full/${SLUG[c.k]}/${id}.mp4`})));
+$("vidCount").textContent = CATS.filter(c => c.k !== "Photos").reduce((s, c) => s + c.items.length, 0);
+$("year").textContent = new Date().getFullYear();
 
-/* تبويبات داخل قسم Photos — التصنيفات في pexels-data.js */
-const PHOTO_GROUPS = [
-  {key:"nature",   en:"Nature",          ar:"طبيعة"},
-  {key:"personal", en:"Streets & People", ar:"شوارع وناس"}
-];
-document.getElementById("bento").innerHTML = CATS.map((c,i)=>`
-  <div class="btile ${c.cls}" data-cat="${i}">
-  <img class="cv cv-a on" src="${IMG(c.img)}" alt="${c.en}" loading="lazy">
-  <img class="cv cv-b" alt="" loading="lazy">
-  <div class="lab"><h3>${c.en} <span class="ar">${c.ar}</span></h3><p>${c.d}</p></div>
-  <div class="count"></div></div>`).join("");
+const drive = id => `https://drive.google.com/file/d/${id}/preview`;
+const play = `<svg class="ic"><use href="#i-play"/></svg>`;
 
-/* ---- معارض الأقسام: محتوى كل قسم من مجلده على Google Drive ----
-   البيانات في drive-data.js — قسم بلا مجلد يبقى على صورته ولا يفتح معرض. */
-/* personal-vid وليس personal — مجلد personal محجوز لصور Pexels */
-const SLUG = {"Doctors":"doctors","Restaurants":"restaurants","Construction":"construction",
-              "Pharma & Products":"pharma","Personal":"personal-vid"};
-const DTHUMB = id => `https://drive.google.com/thumbnail?id=${id}&sz=w1000`;
-const DPLAY  = id => `https://drive.google.com/file/d/${id}/preview`;
-const LOCAL  = (cat,id,ext) => `assets/cats/${SLUG[cat]}/${id}.${ext}`;  // غلاف + معاينة (build-previews.js)
-const FULL   = (cat,id)     => `assets/full/${SLUG[cat]}/${id}.mp4`;     // الفيديو الكامل (build-full-videos.js)
-const media = {};   // index القسم -> مصفوفة العناصر
-
-/* صور Pexels (من pexels-data.js) — كلها تحت قسم Photos، موزّعة على تبويبات */
-const photosIn = group => (typeof PEXELS_PHOTOS === "undefined" ? [] : PEXELS_PHOTOS)
-  .filter(([, g]) => g === group)
-  .map(([id, , w, h]) => ({kind:"photo", group, id, w, h, src:`assets/cats/${group}/p${id}.jpg`}));
-const allPhotos = () => PHOTO_GROUPS.flatMap(g => photosIn(g.key));
-
-CATS.forEach((c, i) => {
-  const vids = ((typeof DRIVE_MEDIA !== "undefined" && DRIVE_MEDIA[c.en]) || [])
-    .map(([t, id]) => ({kind:"video", t, id, cat:c.en, src:LOCAL(c.en, id, "jpg")}));
-  const list = vids.length ? vids : (c.en === "Photos" ? allPhotos() : []);
-  if (!list.length) return;
-  media[i] = list;
-
-  const tile = document.querySelector(`.btile[data-cat="${i}"]`);
-  const a = tile.querySelector(".cv-a"), b = tile.querySelector(".cv-b");
-  const placeholder = a.src;
-  /* الغلاف: الملف المحلي ← مصغّرة الدرايف (للفيديو) ← الصورة المؤقتة */
-  const fallback = img => img.addEventListener("error", function onErr(){
-    const item = list[+img.dataset.n || 0];
-    const next = item.kind === "video" && !img.src.startsWith("http") ? DTHUMB(item.id) : placeholder;
-    img.src = next;
-    if (next !== placeholder) img.addEventListener("error", onErr, {once:true});
-  }, {once:true});
-  fallback(a); a.dataset.n = 0; a.src = list[0].src;
-
-  tile.querySelector(".count").textContent =
-    `${list.length} ${list[0].kind === "video" ? "videos" : "photos"}`;
-  tile.classList.add("has-gallery");
-  if (list.length > 1) rotateCover(tile, list, a, b, fallback, i);
+/* ---- الحبر يرجع ملوّن ويتحرك ---- */
+const wake = (el, on) => {
+  if (on === el.classList.contains("live")) return;
+  el.classList.toggle("live", on);
+  const v = el.querySelector("video");
+  if (!v || calm) return;
+  if (on) v.play().then(() => el.classList.contains("live") ? el.classList.add("run") : v.pause()).catch(() => {});
+  else { el.classList.remove("run"); v.pause(); }
+};
+const near = new IntersectionObserver(es => es.forEach(e => wake(e.target.closest(".alive,.live-box"), e.isIntersecting)), {rootMargin:"-42% 0px -42% 0px"});
+const alive = root => root.querySelectorAll(".alive,.live-box").forEach(el => {
+  if (touch) { if (!el.closest("dialog")) near.observe(el.querySelector(".bx") || el); }
+  else { el.addEventListener("pointerenter", () => wake(el, true)); el.addEventListener("pointerleave", () => wake(el, false)); }
+  el.addEventListener("focus", () => el.matches(":focus-visible") && wake(el, true)); el.addEventListener("blur", () => wake(el, false));
 });
-
-/* تبديل غلاف القسم تلقائياً بتلاشٍ — يتوقف وقت فتح المعرض أو خفاء التبويب */
-function rotateCover(tile, list, a, b, fallback, i){
-  let n = 0, front = a, back = b;
-  const step = () => {
-    if (document.hidden || !lb.hidden) return;                  // ما نبدّل والمعرض مفتوح
-    n = (n + 1) % list.length;
-    back.dataset.n = n; fallback(back); back.src = list[n].src;
-    const swap = () => {
-      front.classList.remove("on"); back.classList.add("on");
-      [front, back] = [back, front];
-    };
-    back.complete && back.naturalWidth ? swap() : back.addEventListener("load", swap, {once:true});
-  };
-  setTimeout(() => setInterval(step, 5200), 900 + i * 800);     // تفاوت البداية بين الأقسام
+document.querySelectorAll("#workPage,.reel,.about").forEach(alive);
+/* لوحات الافتتاحية تصحى وحدة وحدة */
+{
+  const ps = [...$("heroPage").querySelectorAll(".alive")]; let i = -1, seen = true;
+  new IntersectionObserver(([e]) => seen = e.isIntersecting).observe($("heroPage"));
+  const next = () => { ps.forEach(p => wake(p, false)); if (!seen || document.hidden || $("lb").open) return;
+    do i = (i + 1) % ps.length; while (!ps[i].offsetParent); wake(ps[i], true); };
+  if (!calm) { setTimeout(next, 1300); setInterval(next, 3200); }
 }
 
-/* ---- lightbox: شبكة المعرض ثم عارض مكبّر ---- */
-const lb = document.getElementById("lb"), lbGrid = document.getElementById("lbGrid"),
-      lbTitle = document.getElementById("lbTitle"), lbView = document.getElementById("lbView"),
-      lbTabs = document.getElementById("lbTabs");
-let curItems = [];
-
-let curCat = 0, curGroup = null;   // curGroup = تبويب الصور الفعّال (null = الكل)
-
-const openGallery = (i, group) => {
-  curCat = i; curGroup = group === undefined ? null : group;
-  const isPhoto = media[i][0].kind === "photo";
-  const items = isPhoto && curGroup ? media[i].filter(m => m.group === curGroup) : media[i];
-
-  lbTitle.innerHTML = `${CATS[i].en} <span class="ar">${CATS[i].ar}</span>`;
-  lbTabs.hidden = !isPhoto;
-  if (isPhoto) lbTabs.innerHTML = [{key:null, en:"All", ar:"الكل"}, ...PHOTO_GROUPS]
-    .map(g => `<button class="lbtab${g.key === curGroup ? " on" : ""}" data-g="${g.key ?? ""}">
-      ${g.en} <span class="ar">${g.ar}</span>
-      <b>${g.key ? media[i].filter(m => m.group === g.key).length : media[i].length}</b></button>`).join("");
-
-  const tiles = items.map((m,n)=> m.kind === "video" ? `
-    <button class="lbi" data-i="${i}" data-n="${n}">
-      <img src="${m.src}" alt="" loading="lazy"
-           onerror="this.onerror=null;this.src='${DTHUMB(m.id)}'">
-      <video src="${LOCAL(m.cat,m.id,"mp4")}" muted loop playsinline preload="none"></video>
-      <svg class="ic pv"><use href="#i-play"/></svg>
-    </button>` : `
-    <button class="lbi is-photo" data-i="${i}" data-n="${n}">
-      <img src="${m.src}" alt="" loading="lazy" width="${m.w}" height="${m.h}">
-    </button>`).join("");
-  curItems = items;
-  lbGrid.innerHTML = isPhoto ? `<div class="masonry">${tiles}</div>` : tiles;
-  lbGrid.classList.toggle("photos", isPhoto);
-  lbGrid.scrollTop = 0;
-  lbView.hidden = true; lbGrid.hidden = false;
-  lb.hidden = false; document.body.style.overflow = "hidden";
-  hoverPreview();
+/* ---- العارض: الحالة بالـhistory حتى زر الرجوع بالموبايل يشتغل ---- */
+const lb = $("lb"), body = $("lbBody");
+let st = null;
+const list = s => s.feat !== undefined ? FEAT : CATS[s.c].items.filter(m => !s.g || m.g === s.g);
+const go = (s, rep) => { history[rep ? "replaceState" : "pushState"]({lb:s}, ""); show(s); };
+const video = (src, poster, id) => {
+  body.innerHTML = `<video controls playsinline poster="${poster}" src="${src}"></video>`;
+  const v = body.firstChild;
+  if (id) v.addEventListener("error", () => body.innerHTML = `<iframe src="${drive(id)}" allow="autoplay; fullscreen" allowfullscreen title="Video"></iframe>`, {once:true});
+  v.play().catch(e => { if (e.name === "NotAllowedError") { v.muted = true; v.play().catch(() => {}); } });
 };
-
-/* المرور بالماوس يشغّل مقطع المعاينة الصامت — مثل قسم Featured Work */
-const hoverPreview = () => lbGrid.querySelectorAll(".lbi:not(.is-photo)").forEach(card => {
-  const v = card.querySelector("video");
-  card.addEventListener("mouseenter", () => {
-    lbGrid.querySelectorAll(".lbi.playing").forEach(o => {
-      if (o === card) return;
-      o.classList.remove("playing"); o.querySelector("video").pause();
-    });
-    card.classList.add("playing");
-    v.play().catch(() => card.classList.remove("playing"));   // لو المعاينة مو موجودة
-  });
-  card.addEventListener("mouseleave", () => {
-    card.classList.remove("playing"); v.pause(); v.currentTime = 0;
-  });
-});
-
-const openItem = (i,n) => {
-  const m = curItems[n];
-  if (m.kind === "video") {
-    /* الفيديو الكامل بصوته من ملفات الموقع؛ ولو ما تولّد بعد نرجع لمشغّل الدرايف المدمج */
-    lbView.innerHTML = `<video src="${FULL(m.cat,m.id)}" poster="${m.src}" controls playsinline></video>`;
-    const v = lbView.querySelector("video");
-    v.addEventListener("error", () => {
-      lbView.innerHTML = `<iframe src="${DPLAY(m.id)}" allow="autoplay; fullscreen" allowfullscreen title="${m.t}"></iframe>`;
-    }, {once:true});
-    playNow(v);
+function show(s) {
+  st = s; body.innerHTML = ""; body.scrollTop = 0;
+  if (!s) { if (lb.open) lb.close(); document.documentElement.style.overflow = ""; return; }
+  document.querySelectorAll(".live").forEach(e => wake(e, false));
+  const one = s.n !== undefined || s.reel, tabs = !one && CATS[s.c].k === "Photos";
+  $("lbTitle").textContent = s.reel ? T("الشوريل", "Showreel") : s.feat ? T(FEAT[s.n].ar, FEAT[s.n].en) : T(CATS[s.c].ar, CATS[s.c].en);
+  const nav = one && !s.reel;
+  $("lbPrev").hidden = $("lbNext").hidden = $("lbPos").hidden = !nav;
+  $("lbPrev").textContent = T("السابق", "Previous"); $("lbNext").textContent = T("التالي", "Next");
+  $("lbClose").lastChild.textContent = one && s.c !== undefined ? T("رجوع", "Back") : T("إغلاق", "Close");
+  $("lbClose").setAttribute("aria-label", $("lbClose").lastChild.textContent);
+  if (nav) $("lbPos").textContent = `${s.n + 1} / ${list(s).length}`;
+  $("lbTabs").hidden = !tabs;
+  $("lbTabs").innerHTML = tabs ? [{k:"", ar:"الكل", en:"All"}, ...GROUPS].map(g =>
+    `<button type="button" data-g="${g.k}" aria-pressed="${g.k === (s.g || "")}">${T(g.ar, g.en)} ${list({c:s.c, g:g.k}).length}</button>`).join("") : "";
+  body.className = one ? "body one" : "body";
+  if (s.reel) body.innerHTML = `<iframe src="${drive(SHOWREEL_ID)}" allow="autoplay; fullscreen" allowfullscreen title="Showreel"></iframe>`;
+  else if (one) {
+    const m = list(s)[s.n];
+    if (s.feat) video(`${MEDIA}assets/work/${m.k}.mp4`, `assets/color/${m.k}.webp`);
+    else if (m.id) video(m.full, m.img, m.id);
+    else body.innerHTML = `<img src="${m.img}" alt="">`;
   } else {
-    lbView.innerHTML = `<img src="${m.src}" alt="">`;
+    const name = T(CATS[s.c].ar, CATS[s.c].en);
+    body.innerHTML = tabs
+      ? `<div class="mas">${list(s).map((m, n) => `<button type="button" data-n="${n}" aria-label="${name} ${n + 1}"><img src="${m.img}" width="${m.w}" height="${m.h}" loading="lazy" alt=""></button>`).join("")}</div>`
+      : `<div class="grid">${list(s).map((m, n) => `<button type="button" class="live-box" data-n="${n}" aria-label="${name} ${n + 1}"><img src="${m.img}" loading="lazy" alt=""><video src="${m.pre}" muted loop playsinline preload="none"></video>${play}</button>`).join("")}</div>`;
+    alive(body);
+    if (s.at) body.querySelector(`[data-n="${s.at}"]`)?.scrollIntoView({block:"center"});
   }
-  lbGrid.hidden = true; lbView.hidden = false;
-};
-
-/* تشغيل الفيديو داخل ضغطة المستخدم — خاصية autoplay وحدها يمنعها المتصفح
-   لمّا يكون فيه صوت، فنستدعي play() صريحاً ونرجع لكتم الصوت لو رفض. */
-const playNow = v => {
-  v.muted = false; v.volume = 1;
-  v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
-};
-
-/* عارض فيديو محلي بمشغّل المتصفح — بصوت وبدون أي علامة درايف */
-const openLocalVideo = (src, title, poster) => {
-  lbTitle.innerHTML = `<span dir="auto">${title}</span>`;
-  lbTabs.hidden = true; lbGrid.hidden = true;
-  lbView.innerHTML = `<video src="${src}" ${poster?`poster="${poster}"`:""} controls playsinline></video>`;
-  lbView.hidden = false; lb.hidden = false; document.body.style.overflow = "hidden";
-  playNow(lbView.querySelector("video"));
-};
-
-const closeLb = () => {
-  lb.hidden = true; lbView.innerHTML = ""; document.body.style.overflow = "";
-};
-
-document.getElementById("bento").addEventListener("click", e => {
-  const tile = e.target.closest(".btile.has-gallery");
-  if (tile) openGallery(+tile.dataset.cat);
-});
-lbGrid.addEventListener("click", e => {
-  const b = e.target.closest(".lbi");
-  if (b) openItem(+b.dataset.i, +b.dataset.n);
-});
-lbTabs.addEventListener("click", e => {
-  const t = e.target.closest(".lbtab");
-  if (t) openGallery(curCat, t.dataset.g || null);
-});
-document.getElementById("lbClose").addEventListener("click", () =>
-  lbView.hidden ? closeLb() : (lbView.innerHTML="", lbView.hidden=true, lbGrid.hidden=false));
-lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
-addEventListener("keydown", e => { if (e.key === "Escape" && !lb.hidden) closeLb(); });
-
-/* ---- skill marquee (his real capabilities) ---- */
-const SKILLS=["Drone","Camera","Lighting","Post-Production","Editing","Color Grading","Events","Reels","Podcast","TVC","Mini-TVC","Design"];
-document.getElementById("marq").innerHTML = [...SKILLS,...SKILLS].map(s=>`<span>${s}</span>`).join("");
-
-/* ---- showreel: معاينة بالماوس + الضغط يفتح الفيديو الكامل بالعارض ---- */
-const reelBox = document.getElementById("reelBox");
-if (reelBox && typeof SHOWREEL_ID !== "undefined" && SHOWREEL_ID) {
-  const rv = reelBox.querySelector("video");
-  reelBox.addEventListener("mouseenter", () => {
-    reelBox.classList.add("playing");
-    rv.muted = false; rv.volume = 1;                       /* المعاينة فيها موسيقى */
-    rv.play().catch(() => {                                /* المتصفح يمنع الصوت قبل أي تفاعل */
-      rv.muted = true;
-      rv.play().catch(() => reelBox.classList.remove("playing"));
-    });
-  });
-  reelBox.addEventListener("mouseleave", () => {
-    reelBox.classList.remove("playing"); rv.pause(); rv.currentTime = 0;
-  });
-  reelBox.addEventListener("click", () => {
-    lbTitle.innerHTML = 'Showreel <span class="ar">الشوريل</span>';
-    lbTabs.hidden = true; lbGrid.hidden = true;
-    lbView.innerHTML = `<iframe src="${DPLAY(SHOWREEL_ID)}" allow="autoplay; fullscreen" allowfullscreen title="Showreel"></iframe>`;
-    lbView.hidden = false; lb.hidden = false; document.body.style.overflow = "hidden";
-  });
+  if (!lb.open) { lb.showModal(); document.documentElement.style.overflow = "hidden"; }
 }
-
-/* ---- الإيميل والرقم: ننسخهما فوراً مع تأكيد مرئي ----
-   `mailto:` و `tel:` يعتمدان على تطبيق مربوط بالجهاز — على الكمبيوتر
-   عادة ما يصير شي والضغطة تروح فاضية. النسخ يشتغل بكل مكان. */
-const toast = msg => {
-  let t = document.getElementById("toast");
-  if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
-  t.textContent = msg;
-  t.classList.add("on");
-  clearTimeout(toast._h);
-  toast._h = setTimeout(() => t.classList.remove("on"), 2200);
-};
-
-document.querySelectorAll("[data-copy]").forEach(a => {
-  a.addEventListener("click", e => {
-    const val = a.dataset.copy;
-    if (navigator.clipboard) {
-      e.preventDefault();                       // نمنع ضغطة فاضية
-      navigator.clipboard.writeText(val)
-        .then(() => toast(`تم النسخ: ${val}`))
-        .catch(() => { location.href = a.href; });   // لو منع المتصفح النسخ
-    }
-    /* بلا clipboard (متصفح قديم) نخلي mailto/tel يشتغل طبيعي */
-  });
+const step = d => { if (st?.n === undefined) return; const L = list(st).length; go({...st, n:(st.n + d + L) % L}, true); };
+addEventListener("popstate", e => show(e.state?.lb || null));
+if (history.state?.lb) history.replaceState(null, "");
+$("lbClose").onclick = () => history.back();
+lb.addEventListener("cancel", e => { e.preventDefault(); history.back(); });
+$("lbPrev").onclick = () => step(-1); $("lbNext").onclick = () => step(1);
+lb.addEventListener("keydown", e => {
+  if (e.target.tagName === "VIDEO") return;
+  const fwd = T("ArrowLeft", "ArrowRight"), back = T("ArrowRight", "ArrowLeft");
+  if (e.key === fwd) step(1); if (e.key === back) step(-1);
 });
+$("lbTabs").onclick = e => { const b = e.target.closest("button"); if (b) go({c:st.c, g:b.dataset.g}, true); };
+body.addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (!b) return;
+  history.replaceState({lb:{...st, at:+b.dataset.n}}, ""); go({c:st.c, g:st.g, n:+b.dataset.n}); });
+$("workPage").addEventListener("click", e => { const b = e.target.closest(".pn"); if (b) go({feat:1, n:+b.dataset.n}); });
+$("reelBox").onclick = () => go({reel:1});
+$("books").addEventListener("click", e => { const b = e.target.closest(".book"); if (b) go({c:+b.dataset.c}); });
 
-/* nav + reveal */
-const nav=document.getElementById("nav");
-addEventListener("scroll",()=>nav.classList.toggle("scrolled",scrollY>40),{passive:true});
-const io=new IntersectionObserver(en=>en.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.1});
-document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
-const burger=document.getElementById("burger");
-if(burger)burger.addEventListener("click",()=>document.getElementById("industries").scrollIntoView());
+/* ---- الشعارات (l14 لقطة شاشة، مستثناة) ---- */
+$("logos").innerHTML = Array.from({length:27}, (_, i) => i + 1).filter(i => i !== 14)
+  .map(i => `<img src="assets/logos/norm/l${String(i).padStart(2, "0")}.png" width="200" height="70" alt="" loading="lazy">`).join("");
+
+/* ---- اللغة ---- */
+const paint = () => {
+  document.documentElement.lang = lang; document.documentElement.dir = T("rtl", "ltr");
+  document.querySelectorAll("[data-en]").forEach(el => { el.dataset.ar ??= el.textContent; el.textContent = T(el.dataset.ar, el.dataset.en); });
+  $("books").innerHTML = CATS.map((c, n) => `<button type="button" class="book" data-c="${n}" style="--t:${c.t}"><h3>${T(c.ar, c.en)}</h3>
+    <span>${c.items.length} ${c.k === "Photos" ? T("صورة", "photos") : T(c.items.length < 11 ? "فيديوهات" : "فيديو", "videos")}</span>
+    <img src="assets/covers/${c.c}.webp" width="640" height="960" loading="lazy" alt=""></button>`).join("");
+  $("lang").textContent = T("English", "العربية"); $("lang").lang = T("en", "ar");
+  $("copy").setAttribute("aria-label", T("نسخ الإيميل", "Copy email"));
+};
+paint();
+$("lang").onclick = () => { lang = T("en", "ar"); try { localStorage.lang = lang; } catch {} paint(); };
+
+/* ---- القائمة، النسخ، زر الواتساب ---- */
+const nav = document.querySelector(".nav"), menu = on => { nav.classList.toggle("open", on); $("burger").setAttribute("aria-expanded", on); };
+$("burger").onclick = () => menu(!nav.classList.contains("open"));
+$("menu").onclick = e => e.target.closest("a") && menu(false);
+addEventListener("keydown", e => e.key === "Escape" && menu(false));
+let tm;
+$("copy").onclick = async () => {
+  let ok = true; try { await navigator.clipboard.writeText("tr3iw9sh@gmail.com"); } catch { ok = false; }
+  $("toast").textContent = ok ? T("انتسخ الإيميل", "Email copied") : "tr3iw9sh@gmail.com";
+  $("toast").classList.add("on"); clearTimeout(tm); tm = setTimeout(() => $("toast").classList.remove("on"), 2200);
+};
+const cover = new Set();
+const waObs = new IntersectionObserver(es => { es.forEach(e => cover[e.isIntersecting ? "add" : "delete"](e.target)); $("wa").classList.toggle("on", !cover.size); });
+[$("home"), $("contact")].forEach(e => waObs.observe(e));
+}
