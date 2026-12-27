@@ -89,13 +89,14 @@ const alive = root => root.querySelectorAll(".alive,.live-box").forEach(el => {
   el.addEventListener("focus", () => el.matches(":focus-visible") && wake(el, true)); el.addEventListener("blur", () => wake(el, false));
 });
 document.querySelectorAll("#workPage,.reel,.about").forEach(alive);
+let flying = 0;
 /* لوحات الافتتاحية تصحى وحدة وحدة */
 {
   const ps = [...$("heroPage").querySelectorAll(".alive")]; let i = -1, seen = true;
   new IntersectionObserver(([e]) => seen = e.isIntersecting).observe($("heroPage"));
-  const next = () => { ps.forEach(p => wake(p, false)); if (!seen || document.hidden || $("lb").open) return;
+  const next = () => { ps.forEach(p => wake(p, false)); if (!seen || flying > .06 || document.hidden || $("lb").open) return;
     do i = (i + 1) % ps.length; while (!ps[i].offsetParent); wake(ps[i], true); };
-  if (!calm) { setTimeout(next, 1300); setInterval(next, 3200); }
+  if (!calm) { setTimeout(next, 1300); setInterval(next, 2400); }
 }
 
 /* ---- العارض: الحالة بالـhistory حتى زر الرجوع بالموبايل يشتغل ---- */
@@ -159,11 +160,21 @@ $("workPage").addEventListener("click", e => { const b = e.target.closest(".pn")
 $("reelBox").onclick = () => go({reel:1});
 $("books").addEventListener("click", e => { const b = e.target.closest(".book"); if (b) go({c:+b.dataset.c}); });
 
-/* ---- الشعارات (l14 لقطة شاشة، مستثناة) ---- */
-$("logos").innerHTML = Array.from({length:27}, (_, i) => i + 1).filter(i => i !== 14)
-  .map(i => `<img src="assets/logos/norm/l${String(i).padStart(2, "0")}.png" width="200" height="70" alt="" loading="lazy">`).join("");
+/* ---- الشعارات: حزامين ما يوقفون، وسرعتهم من سرعة التمرير (l14 لقطة شاشة، مستثناة) ---- */
+{
+  const L = Array.from({length:27}, (_, i) => i + 1).filter(i => i !== 14).map(i => `<img src="assets/logos/norm/l${String(i).padStart(2, "0")}.png" width="200" height="70" alt="">`);
+  $("logos").innerHTML = [L.slice(0, 13), L.slice(13)].map(r => `<div class="belt"><div>${(r.join("") + r.join(""))}</div></div>`).join("");
+  const B = [...document.querySelectorAll(".belt>div")], x = [0, 0]; let vis = false, y = scrollY, last = 0, v = 0;
+  const run = now => { if (!vis) return; requestAnimationFrame(run); const dt = Math.min((now - last) / 1000, .1); last = now; v += ((scrollY - y) / Math.max(dt, .008) - v) * .08; y = scrollY;
+    B.forEach((b, i) => { const w = b.scrollWidth / 2; x[i] = (x[i] + dt * (60 + Math.abs(v) * .35)) % w; b.style.transform = `translate3d(${i ? x[i] - w : -x[i]}px,0,0) skewX(${Math.max(-14, Math.min(14, v * .008)) * (i ? 1 : -1)}deg)`; }); };
+  if (!calm) new IntersectionObserver(([e]) => { const w = vis; vis = e.isIntersecting; if (vis && !w) { last = performance.now(); y = scrollY; requestAnimationFrame(run); } }).observe($("logos"));
+}
 
 /* ---- اللغة ---- */
+let sndState = false, wallApi = null, cat = -1;
+const sndText = () => { $("snd").textContent = sndState ? T("اكتم الصوت", "Mute") : T("شغّل الصوت", "Play sound"); $("snd").setAttribute("aria-pressed", sndState); };
+const chips = () => { $("chips").innerHTML = [{ar:"الكل", en:"All", n:-1}, ...CATS.map((c, n) => ({...c, n}))].map(c => `<button type="button" data-c="${c.n}" aria-pressed="${c.n === cat}">${T(c.ar, c.en)}</button>`).join(""); };
+$("chips").onclick = e => { const b = e.target.closest("button"); if (!b) return; cat = +b.dataset.c; wallApi?.filter(cat); chips(); };
 const paint = () => {
   document.documentElement.lang = lang; document.documentElement.dir = T("rtl", "ltr");
   document.querySelectorAll("[data-en]").forEach(el => { el.dataset.ar ??= el.textContent; el.textContent = T(el.dataset.ar, el.dataset.en); });
@@ -171,10 +182,56 @@ const paint = () => {
     <span>${c.items.length} ${c.k === "Photos" ? T("صورة", "photos") : T(c.items.length < 11 ? "فيديوهات" : "فيديو", "videos")}</span>
     <img src="assets/covers/${c.c}.webp" width="640" height="960" loading="lazy" alt=""></button>`).join("");
   $("lang").textContent = T("English", "العربية"); $("lang").lang = T("en", "ar");
+  sndText(); chips();
   $("copy").setAttribute("aria-label", T("نسخ الإيميل", "Copy email"));
 };
-paint();
 $("lang").onclick = () => { lang = T("en", "ar"); try { localStorage.lang = lang; } catch {} paint(); };
+
+/* ---- الرحلة ---- */
+const SIGNS = [["shamal", .14, .2], ["waqi", .275, .345], ["ghyoum", .563, .612], ["baghdad", .655, .712], ["istiqbal", .775, .838], ["time", .9, .965]];
+$("signs").innerHTML = SIGNS.map(([k]) => { const n = FEAT.findIndex(f => f.k === k); return `<button type="button" class="btn" data-n="${n}" hidden>${play}<span data-en="${FEAT[n].en}">${FEAT[n].ar}</span></button>`; }).join("");
+$("signs").onclick = e => { const b = e.target.closest("button"); if (b) go({feat:1, n:+b.dataset.n}); };
+paint();
+const small = innerWidth < 800 || touch, stage = $("stage"), flight = $("home"), gl2 = () => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } };
+const heroPs = [...$("heroPage").children];
+const DIR = [[60, -90, 9], [-80, -90, -8], [-110, -10, -5], [-90, 90, 9], [10, 120, -6], [90, 90, 7]];
+if (!calm && gl2()) {
+  document.documentElement.classList.add("fly");
+  const hero = $("hero"), say = hero.querySelector(".say"), str = hero.querySelector(".strokes"), chs = [...document.querySelectorAll(".ch")].map(el => ({el, a:+el.dataset.a, b:+el.dataset.b, on:null})), sg = [...$("signs").children].map((el, i) => ({el, a:SIGNS[i][1], b:SIGNS[i][2], on:null}));
+  const tall = innerWidth < innerHeight ? .035 : 0; let dot, S;
+  const target = () => Math.min(1, Math.max(0, (scrollY - flight.offsetTop + document.querySelector(".nav").offsetHeight) / (flight.offsetHeight - stage.offsetHeight)));
+  const onFrame = (p, t, vel) => {
+    flying = p; const e = Math.min(1, p / .055), q = e * e; hero.hidden = e >= 1;
+    if (e < 1) { hero.style.background = e > .004 ? "transparent" : ""; heroPs.forEach((el, i) => { const [x, y, r] = DIR[i]; el.style.transform = e ? `translate3d(${x * q * 1.5}%,${y * q * 1.5}%,0) rotate(${r * q * 3}deg) scale(${1 + q * .5})` : ""; }); say.style.transform = e ? `translate3d(${70 * q}%,${-110 * q}%,0) rotate(${8 * q}deg)` : ""; say.style.opacity = 1 - e * 5; str.style.transform = e ? `translate3d(${-130 * q}%,0,0)` : ""; $("cue").style.opacity = 1 - e * 8; }
+    for (const c of chs) { const on = p > c.a && p < c.b; if (on !== c.on) { c.on = on; c.el.classList.toggle("on", on); } if (on) c.el.style.setProperty("--k", ((p - c.a) / (c.b - c.a) - .5).toFixed(3)); }
+    for (const c of sg) { const on = p > c.a - tall && p < c.b - tall * .7; if (on !== c.on) { c.on = on; c.el.hidden = !on; } }
+    $("fade").style.opacity = Math.max(0, (p - .972) / .024); stage.classList.toggle("air", p > .05 && p < .97);
+    dot?.setAttribute("transform", `translate(${mx(p)},${8 + p * 284})`); S?.setWind(vel + .02);
+  };
+  const mx = p => 30 + (150 * Math.sin((.012 + p * .984) * 9) + 70 * Math.sin((.012 + p * .984) * 21 + 1)) * .1;
+  { let d = "M"; for (let i = 0; i <= 80; i++) d += `${mx(i / 80).toFixed(1)} ${(8 + i / 80 * 284).toFixed(1)}L`; $("map").innerHTML = `<path d="${d.slice(0, -1)}"/>` + SIGNS.map(s => `<rect x="${mx(s[2]) - 3}" y="${8 + s[2] * 284 - 3}" width="6" height="6" transform="rotate(45 ${mx(s[2])} ${8 + s[2] * 284})"/>`).join("") + `<g id="dot"><path d="M0 8L-6 -5L0 -2L6 -5Z"/></g>`; dot = document.getElementById("dot"); }
+  Promise.all([import("./js/flight.js"), import("./js/strings.js")]).then(async ([F, St]) => {
+    S = St; const order = ["shamal", "waqi", "ghyoum", "baghdad", "istiqbal"];
+    const f = await F.start({canvas:$("sky"), works:order.map(k => ({k})), lens:"time", small, onFrame}); window.__flight = f; f.jump(target()); stage.classList.add("ready");
+    addEventListener("scroll", () => f.target = target(), {passive:true}); addEventListener("resize", () => f.target = target());
+    new IntersectionObserver(([e]) => { f.active = e.isIntersecting; if (!f.active) S.hush(); }).observe(stage);
+    setInterval(() => { const o = $("lb").open; if (o !== f.held) { f.held = o; f.active = !o && stage.getBoundingClientRect().bottom > 0; } }, 200);
+    const loc = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    stage.addEventListener("pointermove", e => { const [x, y] = loc(e); f.pointer(x, y, 1); if (!touch) stage.style.cursor = f.p > .06 && f.pick(x, y) >= 0 ? "pointer" : ""; }); stage.addEventListener("pointerleave", () => f.pointer(0, 0, 0)); stage.addEventListener("pointerup", e => e.pointerType !== "mouse" && f.pointer(0, 0, 0));
+    stage.addEventListener("click", e => { if (e.target.closest("button,a") || f.p < .06) return; const i = f.pick(...loc(e)); if (i >= 0) go({feat:1, n:FEAT.findIndex(x => x.k === [...order, "time"][i])}); });
+    f.cut = k => { const c = $("cut"); c.style.setProperty("--c", ["#10141a", "#ff6b1a", "#1bb1c9"][k % 3]); c.getAnimations().forEach(a => a.cancel()); c.animate([{transform:"translateX(-130%) skewX(-14deg)"}, {transform:"translateX(130%) skewX(-14deg)"}], {duration:330, easing:"linear"}); if (S.sound.on) S.pluck(k); };
+  }).catch(e => { console.error(e); document.documentElement.classList.remove("fly"); $("fade").style.opacity = 0; });
+  import("./js/strings.js").then(St => { document.querySelectorAll(".strokes").forEach(St.strings); $("snd").onclick = () => { sndState = St.toggleSound(); sndText(); }; });
+  /* الباقي ينبني لمّا نقترب منه */
+  const lazy = (el, fn) => { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); fn(); } }, {rootMargin:"900px"}); o.observe(el); };
+  lazy($("wall"), () => import("./js/wall.js").then(m => m.wall({canvas:$("wall"), small, open:(c, n) => go({c, n})})).then(w => { wallApi = w; window.__wall = w; if (cat >= 0) w.filter(cat); }).catch(e => { console.error(e); $("all").hidden = true; }));
+  document.querySelectorAll(".reel .live-box,.shot").forEach(b => lazy(b, () => import("./js/paint.js").then(m => m.paint({canvas:b.querySelector("canvas"), src:b.querySelector("video") || b.querySelector(".col"), small}))));
+  document.addEventListener("click", e => { const l = e.target.closest('a[href^="#"]'); if (!l || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const h = l.getAttribute("href");
+    $("wipe").animate([{transform:"translateX(-135%) skewX(-14deg)"}, {transform:"translateX(0) skewX(-14deg)", offset:.45}, {transform:"translateX(0) skewX(-14deg)", offset:.6}, {transform:"translateX(135%) skewX(-14deg)"}], {duration:520, easing:"linear"});
+    setTimeout(() => { if (location.hash === h) document.querySelector(h).scrollIntoView(); else location.hash = h; }, 250); });
+  /* كل شي يميل ويا المؤشر */
+  if (!touch) { document.addEventListener("pointermove", e => { const b = e.target.closest?.(".book"); if (b) { const r = b.getBoundingClientRect(); b.style.setProperty("--ry", ((e.clientX - r.left) / r.width - .5) * 34 + "deg"); b.style.setProperty("--rx", (.5 - (e.clientY - r.top) / r.height) * 18 + "deg"); } }, {passive:true}); $("books").addEventListener("pointerout", e => { const b = e.target.closest(".book"); if (b && !b.contains(e.relatedTarget)) { b.style.removeProperty("--rx"); b.style.removeProperty("--ry"); } }); }
+} else { document.documentElement.classList.add("still"); $("snd").parentElement.hidden = true; $("all").hidden = true; }
 
 /* ---- القائمة، النسخ، زر الواتساب ---- */
 const nav = document.querySelector(".nav"), menu = on => { nav.classList.toggle("open", on); $("burger").setAttribute("aria-expanded", on); };
@@ -189,5 +246,5 @@ $("copy").onclick = async () => {
 };
 const cover = new Set();
 const waObs = new IntersectionObserver(es => { es.forEach(e => cover[e.isIntersecting ? "add" : "delete"](e.target)); $("wa").classList.toggle("on", !cover.size); });
-[$("home"), $("contact")].forEach(e => waObs.observe(e));
+[$("hero"), $("contact")].forEach(e => waObs.observe(e));
 }
